@@ -1,0 +1,7 @@
+{
+  "base_model": "EfficientNetB0",
+  "final_train_accuracy": 0.8938507437705994,
+  "final_val_accuracy": 0.7844311594963074,
+  "epochs_head": 10,
+  "epochs_fine_tune": 15
+}

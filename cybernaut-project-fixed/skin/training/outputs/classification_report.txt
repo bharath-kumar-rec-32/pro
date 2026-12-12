@@ -1,0 +1,18 @@
+Overall Accuracy: 0.7685
+Weighted Precision: 0.8048
+Weighted Recall: 0.7685
+Weighted F1-score: 0.7813
+
+              precision    recall  f1-score   support
+
+       akiec       0.52      0.73      0.61        49
+         bcc       0.63      0.77      0.69        77
+         bkl       0.57      0.65      0.61       165
+          df       0.36      0.47      0.41        17
+         mel       0.45      0.62      0.52       167
+          nv       0.94      0.82      0.87      1006
+        vasc       0.85      0.77      0.81        22
+
+    accuracy                           0.77      1503
+   macro avg       0.62      0.69      0.65      1503
+weighted avg       0.80      0.77      0.78      1503

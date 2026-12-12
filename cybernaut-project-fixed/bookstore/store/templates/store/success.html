@@ -1,0 +1,11 @@
+{% extends 'store/base.html' %}
+{% block title %}Order placed{% endblock %}
+{% block content %}
+<section class="container section text-center pt-5">
+  <i class="bi bi-check2-circle big-check slam"></i>
+  <h1 class="display-font glitch" data-text="ORDER PLACED">ORDER PLACED</h1>
+  <p class="fs-5">Thanks, {{ order.name }}. Order #{{ order.number }} (₹{{ order.total|floatformat:0 }}) is confirmed. This was a simulation.</p>
+  <a href="{% url 'books' %}" class="btn btn-riot btn-lg mt-3">Keep browsing</a>
+</section>
+{% endblock %}
+{% block scripts %}<script>window.addEventListener('load',()=>window.confetti&&window.confetti())</script>{% endblock %}

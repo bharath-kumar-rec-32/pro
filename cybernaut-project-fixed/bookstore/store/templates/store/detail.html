@@ -1,0 +1,41 @@
+{% extends 'store/base.html' %}
+{% block title %}{{ book.title }}{% endblock %}
+{% block content %}
+<section class="container section pt-5">
+  <div class="row g-5">
+    <div class="col-md-5 col-lg-4">
+      <div class="cover big tilt" style="background:{% if book.cover_url %}url('{{ book.cover_url }}') center/cover{% else %}{{ book.gradient }}{% endif %}">
+        {% if not book.cover_url %}<i class="bi {{ book.category.icon }} cover-icon"></i><span class="cover-title">{{ book.title }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="col-md-7 col-lg-8">
+      <a href="{% url 'category' book.category.slug %}" class="chip on mb-3 d-inline-block"><i class="bi {{ book.category.icon }}"></i> {{ book.category.name }}</a>
+      <h1 class="display-font glitch sm" data-text="{{ book.title }}">{{ book.title }}</h1>
+      <p class="fs-5 text-muted-2">by {{ book.author }}</p>
+      <div class="d-flex flex-wrap gap-2 mb-3">
+        <span class="rate fs-5"><i class="bi bi-star-fill"></i> {{ book.rating }}</span>
+        {% if book.is_best_seller %}<b class="tag t-pink"><i class="bi bi-fire"></i> Best seller</b>{% endif %}
+        {% if book.is_new_arrival %}<b class="tag t-cyan"><i class="bi bi-stars"></i> New</b>{% endif %}
+        {% if book.has_audiobook %}<b class="tag t-yellow"><i class="bi bi-headphones"></i> Audiobook</b>{% endif %}
+      </div>
+      <p class="lead">{{ book.description }}</p>
+      <div class="price big-price">₹{{ book.price|floatformat:0 }}</div>
+      <form method="post" action="{% url 'add_to_cart' book.pk %}" class="add-form mt-3">{% csrf_token %}
+        <input type="hidden" name="next" value="{{ request.path }}">
+        <button class="btn btn-riot btn-lg"><i class="bi bi-lightning-fill"></i> Grab it</button>
+      </form>
+
+      <div class="ai-box mt-5" id="aiBox" data-url="{% url 'ai_summary' book.pk %}" data-cached="{% if book.ai_summary %}1{% endif %}">
+        <div class="d-flex align-items-center gap-2 mb-2"><i class="bi bi-cpu-fill text-cyan fs-4"></i><h3 class="display-font fs-5 m-0">AI summary</h3><small class="text-muted-2">by Google Gemini</small></div>
+        <p id="aiText" class="mb-3">{% if book.ai_summary %}{{ book.ai_summary }}{% else %}Get a spoiler-free overview before you buy.{% endif %}</p>
+        {% if not book.ai_summary %}<button class="btn btn-ghost" id="aiBtn"><i class="bi bi-magic"></i> Summarize with AI</button>{% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% if related %}
+<section class="container section">
+  <h2 class="display-font sec-title reveal">More in {{ book.category.name }}</h2>
+  <div class="row g-4">{% for book in related %}{% include 'store/_card.html' %}{% endfor %}</div>
+</section>{% endif %}
+{% endblock %}

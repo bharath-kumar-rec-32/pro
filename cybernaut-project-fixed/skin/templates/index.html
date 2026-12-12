@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skin Disease Classifier</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1a1d29; --muted:#667085; --line:#e4e7ec; --brand:#4f46e5; --ok:#12a37a; --warn:#fff6dd; --warnb:#f5d77a; --err:#fdecea; --errb:#f5c6cb; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1117; --card:#181b24; --text:#eef0f6; --muted:#9aa3b5; --line:#2a2f3c; --warn:#3a3115; --warnb:#6b5a1f; --err:#3b1d1d; --errb:#6b2d2d; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { background:var(--card); border-bottom:1px solid var(--line); }
+  .bar { max-width:900px; margin:0 auto; padding:16px 20px; display:flex; justify-content:space-between; align-items:center; }
+  .brand { font-weight:700; font-size:1.15rem; } .bar a { color:var(--brand); text-decoration:none; font-weight:600; }
+  main { max-width:900px; margin:0 auto; padding:28px 20px 60px; }
+  h1 { font-size:1.9rem; margin:0 0 6px; } .sub { color:var(--muted); margin:0 0 20px; }
+  .note { border:1px solid; border-radius:12px; padding:12px 16px; font-size:.92rem; margin-bottom:20px; }
+  .warn { background:var(--warn); border-color:var(--warnb); } .err { background:var(--err); border-color:var(--errb); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:22px; margin-top:20px; }
+  .drop { display:block; border:2px dashed var(--line); border-radius:14px; padding:28px; text-align:center; color:var(--muted); cursor:pointer; transition:.15s; }
+  .drop:hover, .drop.over { border-color:var(--brand); color:var(--brand); }
+  .drop input { display:none; } .drop strong { color:var(--text); }
+  #preview { max-width:100%; max-height:320px; border-radius:12px; margin-top:16px; display:block; }
+  button { background:var(--brand); color:#fff; border:0; padding:12px 22px; border-radius:10px; font-size:1rem; font-weight:600; cursor:pointer; margin-top:16px; }
+  button:disabled { opacity:.6; cursor:wait; }
+  .top { background:rgba(18,163,122,.12); border:1px solid rgba(18,163,122,.4); border-radius:12px; padding:14px 16px; font-size:1.05rem; }
+  table { width:100%; border-collapse:collapse; margin-top:14px; }
+  th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); font-size:.95rem; }
+  th { color:var(--muted); font-weight:600; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; }
+  .barwrap { background:var(--line); border-radius:99px; height:8px; min-width:120px; overflow:hidden; } .barfill { background:var(--brand); height:100%; }
+  tr:nth-child(2) .barfill { background:var(--ok); }
+  details { margin-top:20px; } summary { cursor:pointer; font-weight:600; } li { margin:4px 0; color:var(--muted); }
+  h2 { font-size:1.15rem; margin:22px 0 4px; }
+</style>
+</head>
+<body>
+<header><div class="bar"><span class="brand">🩺 Skin Disease Classifier</span><a href="/">← Home</a></div></header>
+<main>
+  <h1>Skin Disease Classification</h1>
+  <p class="sub">Upload a dermoscopic skin image to get an automated prediction. Trained on the HAM10000 dataset (7 lesion categories).</p>
+  <div class="note warn">⚠️ Educational / research prototype only. This is <strong>not</strong> a medical diagnosis. Always consult a qualified dermatologist for any skin concern.</div>
+  {% if error %}<div class="note err">{{ error }}</div>{% endif %}
+
+  <div class="card">
+    <form method="POST" enctype="multipart/form-data" id="form">
+      <label class="drop" id="drop">
+        <input type="file" name="image" id="file" accept="image/jpeg,image/png" required>
+        <div><strong>Click to upload</strong> or drag &amp; drop a JPG / PNG (max 4 MB)</div>
+        <div id="fname" style="margin-top:6px"></div>
+      </label>
+      <img id="preview" alt="Selected image" {% if image_url %}src="{{ image_url }}"{% else %}style="display:none"{% endif %}>
+      <button type="submit" id="btn">Analyze image</button>
+    </form>
+  </div>
+
+  {% if prediction %}
+  <div class="card">
+    <div class="top"><strong>Most likely: {{ prediction[0].name }} ({{ prediction[0].code }})</strong> — {{ prediction[0].confidence }} confidence</div>
+    <h2>Full prediction breakdown</h2>
+    <table>
+      <tr><th>Condition</th><th>Code</th><th>Confidence</th><th></th></tr>
+      {% for p in prediction %}
+      <tr><td>{{ p.name }}</td><td>{{ p.code }}</td><td>{{ p.confidence }}</td>
+          <td><div class="barwrap"><div class="barfill" style="width: {{ '%.1f'|format(p.pct) }}%"></div></div></td></tr>
+      {% endfor %}
+    </table>
+  </div>
+  {% endif %}
+
+  <details>
+    <summary>About this project</summary>
+    <p class="sub">A CNN (transfer learning on EfficientNetB0 / MobileNetV2) trained on HAM10000 classifies dermoscopic images into 7 categories:</p>
+    <ul>
+      <li>Actinic keratoses / intraepithelial carcinoma (akiec)</li>
+      <li>Basal cell carcinoma (bcc)</li>
+      <li>Benign keratosis-like lesions (bkl)</li>
+      <li>Dermatofibroma (df)</li>
+      <li>Melanoma (mel)</li>
+      <li>Melanocytic nevi (nv)</li>
+      <li>Vascular lesions (vasc)</li>
+    </ul>
+  </details>
+</main>
+<script>
+  var file = document.getElementById("file"), prev = document.getElementById("preview"), drop = document.getElementById("drop");
+  function show(f) {
+    if (!f) return;
+    document.getElementById("fname").textContent = f.name;
+    prev.src = URL.createObjectURL(f); prev.style.display = "block";
+  }
+  file.addEventListener("change", function () { show(file.files[0]); });
+  ["dragover", "dragenter"].forEach(function (e) { drop.addEventListener(e, function (ev) { ev.preventDefault(); drop.classList.add("over"); }); });
+  ["dragleave", "drop"].forEach(function (e) { drop.addEventListener(e, function () { drop.classList.remove("over"); }); });
+  drop.addEventListener("drop", function (ev) { ev.preventDefault(); if (ev.dataTransfer.files.length) { file.files = ev.dataTransfer.files; show(file.files[0]); } });
+  document.getElementById("form").addEventListener("submit", function () { var b = document.getElementById("btn"); b.disabled = true; b.textContent = "Analyzing…"; });
+</script>
+</body>
+</html>

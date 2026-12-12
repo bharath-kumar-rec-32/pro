@@ -1,0 +1,48 @@
+{% extends 'store/base.html' %}
+{% block title %}Read loud{% endblock %}
+{% block content %}
+<section class="hero">
+  <i class="bi bi-book float f1"></i><i class="bi bi-lightning-charge-fill float f2"></i>
+  <i class="bi bi-skull float f3"></i><i class="bi bi-headphones float f4"></i><i class="bi bi-fire float f5"></i>
+  <div class="container position-relative">
+    <p class="kicker slam">{{ book_count }} books. Zero boring ones.</p>
+    <h1 class="glitch" data-text="READ LOUD.">READ LOUD.</h1>
+    <h2 class="hero-sub"><span id="typer"></span><span class="caret">|</span></h2>
+    <div class="mt-4 d-flex gap-3 flex-wrap">
+      <a href="{% url 'books' %}" class="btn btn-riot btn-lg"><i class="bi bi-lightning-fill"></i> Browse the stacks</a>
+      <a href="#best" class="btn btn-ghost btn-lg"><i class="bi bi-fire"></i> See best sellers</a>
+    </div>
+  </div>
+</section>
+
+<div class="marquee"><div class="track">
+  {% for i in "12" %}<span><i class="bi bi-lightning-charge-fill"></i> NEW DROPS WEEKLY</span><span><i class="bi bi-headphones"></i> AUDIOBOOKS</span><span><i class="bi bi-cpu"></i> AI SUMMARIES</span><span><i class="bi bi-skull"></i> NO BORING BOOKS</span><span><i class="bi bi-fire"></i> BEST SELLERS</span>{% endfor %}
+</div></div>
+
+<section class="container section">
+  <h2 class="display-font sec-title reveal">Pick your poison</h2>
+  <div class="row g-3">
+    {% for c in categories %}
+    <div class="col-6 col-md-4 col-lg-2 reveal"><a href="{% url 'category' c.slug %}" class="cat-tile tilt">
+      <i class="bi {{ c.icon }}"></i><span>{{ c.name }}</span></a></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container section" id="best">
+  <h2 class="display-font sec-title reveal"><i class="bi bi-fire text-pink"></i> Best sellers</h2>
+  <div class="row g-4">{% for book in best_sellers %}{% include 'store/_card.html' %}{% empty %}<p>No best sellers yet. Mark books as best sellers in the admin.</p>{% endfor %}</div>
+</section>
+
+<section class="container section" id="new">
+  <h2 class="display-font sec-title reveal"><i class="bi bi-stars text-cyan"></i> New arrivals</h2>
+  <div class="row g-4">{% for book in new_arrivals %}{% include 'store/_card.html' %}{% empty %}<p>No new arrivals yet.</p>{% endfor %}</div>
+</section>
+
+{% if audiobooks %}
+<section class="container section" id="audio">
+  <h2 class="display-font sec-title reveal"><i class="bi bi-headphones text-yellow"></i> Audiobooks <small class="text-muted-2 fs-6">Optional listening</small></h2>
+  <div class="row g-4">{% for book in audiobooks %}{% include 'store/_card.html' %}{% endfor %}</div>
+</section>
+{% endif %}
+{% endblock %}

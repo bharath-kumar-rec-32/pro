@@ -1,0 +1,32 @@
+{% extends 'store/base.html' %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<section class="container section pt-5">
+  <h1 class="display-font glitch sm" data-text="YOUR CART">YOUR CART</h1>
+  {% if items %}
+  <div class="row g-4 mt-2">
+    <div class="col-lg-8">
+      {% for i in items %}
+      <div class="cart-row reveal">
+        <div class="mini" style="background:{{ i.book.gradient }}"><i class="bi {{ i.book.category.icon }}"></i></div>
+        <div class="flex-grow-1"><a class="title" href="{% url 'detail' i.book.pk %}">{{ i.book.title }}</a><div class="author">{{ i.book.author }}</div></div>
+        <form method="post" action="{% url 'cart_update' i.pk %}" class="qty">{% csrf_token %}
+          <button name="action" value="dec" class="btn btn-ghost btn-sm" aria-label="Less"><i class="bi bi-dash"></i></button>
+          <b>{{ i.quantity }}</b>
+          <button name="action" value="inc" class="btn btn-ghost btn-sm" aria-label="More"><i class="bi bi-plus"></i></button>
+          <button name="action" value="rm" class="btn btn-ghost btn-sm" aria-label="Remove"><i class="bi bi-trash3"></i></button>
+        </form>
+        <div class="price">₹{{ i.subtotal|floatformat:0 }}</div>
+      </div>{% endfor %}
+    </div>
+    <div class="col-lg-4"><div class="summary">
+      <h3 class="display-font fs-5">Total</h3>
+      <div class="price big-price">₹{{ total|floatformat:0 }}</div>
+      <a href="{% url 'checkout' %}" class="btn btn-riot btn-lg w-100 mt-3"><i class="bi bi-lightning-fill"></i> Checkout</a>
+    </div></div>
+  </div>
+  {% else %}
+  <div class="empty"><i class="bi bi-cart-x"></i><p>Your cart is empty. Go find something dangerous to read.</p><a class="btn btn-riot" href="{% url 'books' %}">Browse books</a></div>
+  {% endif %}
+</section>
+{% endblock %}

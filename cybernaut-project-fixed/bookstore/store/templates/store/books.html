@@ -1,0 +1,23 @@
+{% extends 'store/base.html' %}
+{% block title %}{% if category %}{{ category.name }}{% else %}All books{% endif %}{% endblock %}
+{% block content %}
+<section class="container section pt-5">
+  <h1 class="display-font glitch sm" data-text="{% if category %}{{ category.name|upper }}{% else %}ALL BOOKS{% endif %}">{% if category %}{{ category.name|upper }}{% else %}ALL BOOKS{% endif %}</h1>
+  <div class="d-flex flex-wrap gap-2 my-4">
+    <a href="{% url 'books' %}" class="chip {% if not category %}on{% endif %}">All</a>
+    {% for c in categories %}<a href="{% url 'category' c.slug %}" class="chip {% if category.pk == c.pk %}on{% endif %}"><i class="bi {{ c.icon }}"></i> {{ c.name }}</a>{% endfor %}
+    <form class="ms-auto" method="get">
+      {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+      <select name="sort" class="form-select riot-input" onchange="this.form.submit()" aria-label="Sort">
+        <option value="new" {% if sort == 'new' %}selected{% endif %}>Newest</option>
+        <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Top rated</option>
+        <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: low to high</option>
+        <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: high to low</option>
+      </select>
+    </form>
+  </div>
+  {% if q %}<p class="text-muted-2">Results for “{{ q }}”</p>{% endif %}
+  <div class="row g-4">{% for book in books %}{% include 'store/_card.html' %}
+  {% empty %}<div class="col-12 empty"><i class="bi bi-emoji-dizzy"></i><p>Nothing matched. Try a shorter search or another category.</p></div>{% endfor %}</div>
+</section>
+{% endblock %}
